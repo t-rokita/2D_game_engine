@@ -9,12 +9,14 @@
 
 #define GRADIENT_CHANGE 0.05
 
+size_t get_pixel_offset(size_t x, size_t y) {
+  return (y * WIDTH + x) * RGB_SIZE;
+}
 
-void set_pixel(unsigned char* image, size_t x, size_t y, RGB *rgb) {
-  const size_t index = y * WIDTH + x;
-  image[index] = (int)rgb->r;
-  image[index + 1] = (int)rgb->g;
-  image[index + 2] = (int)rgb->b;
+void set_pixel(unsigned char* image, size_t offset, RGB *rgb) {
+  image[offset] = rgb->r;
+  image[offset + 1] = rgb->g;
+  image[offset + 2] = rgb->b;
 }
 
 void fill_image(unsigned char *image, 
@@ -23,9 +25,9 @@ void fill_image(unsigned char *image,
                       RGB *rgb) 
 {
   for(size_t i = 0; i <= width * heigt * RGB_SIZE; i+= RGB_SIZE) {
-    image[i] = (int)rgb->r;
-    image[i + 1] = (int)rgb->g;
-    image[i + 2] = (int)rgb->b;
+    image[i] = rgb->r;
+    image[i + 1] = rgb->g;
+    image[i + 2] = rgb->b;
   }
 }
 
@@ -37,11 +39,11 @@ RGB get_gradient_color(RGB *start, RGB *end, float gradient) {
   return new_color;
 }
 
-void generate_horizontal_gradient(unsigned char* image, size_t height, size_t width, RGB *start_color, RGB *end_color) {
+void generate_horizontal_gradient(unsigned char* image, size_t width, RGB *start_color, RGB *end_color) {
   float gradient_value = 0;
   for(size_t i = 0; i < width; i++) {
     RGB color = get_gradient_color(start_color, end_color, gradient_value);
-    set_pixel(image, width, i, &color);
+    set_pixel(image, get_pixel_offset(width, i), &color);
     gradient_value += GRADIENT_CHANGE; 
   }
 }
@@ -49,7 +51,7 @@ void generate_horizontal_gradient(unsigned char* image, size_t height, size_t wi
 int main(void)  {
   unsigned char *image = (unsigned char*)malloc(WIDTH * HEIGHT * RGB_SIZE);
   RGB rgb = {
-    .r = 0,
+    .r = 255,
     .g = 0,
     .b = 0,
   };
@@ -64,10 +66,8 @@ int main(void)  {
     .g = 0,
     .b = 255,
   };
-  //fill_image(image, WIDTH, HEIGHT, &rgb);
-  for(size_t i = 0; i < 5; i++) {
-      generate_horizontal_gradient(image, 10 * i, WIDTH, &start_color, &end_color);
-  }
+ // set_pixel(image, get_pixel_offset(WIDTH/2, HEIGHT/2), &rgb);
+  generate_horizontal_gradient(image, WIDTH/2, &start_color, &end_color);
   create_ppm_file(image);
   free(image);
   return 0;
